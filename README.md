@@ -1,16 +1,16 @@
 <p align="center"><img src=".github/assets/banner.png" alt="DailySaku — patokan jatah harian dari sisa uang tercatatmu" width="100%"></p>
 
-<p align="center"><a href="https://github.com/DailySaku/DailySaku-app/actions/workflows/build-apk.yml"><img src="https://github.com/DailySaku/DailySaku-app/actions/workflows/build-apk.yml/badge.svg" alt="Build APK"></a> <a href="https://github.com/DailySaku/DailySaku-app/releases"><img src="https://img.shields.io/badge/APK-rilis%20resmi%20v1.0.1-4c1d95" alt="Unduh APK Android rilis resmi"></a> <a href="https://dailysaku.github.io/DailySaku/"><img src="https://img.shields.io/badge/versi%20web-PWA-7c3aed" alt="Buka versi web DailySaku"></a> <a href="#lisensi"><img src="https://img.shields.io/badge/license-MIT-7c3aed" alt="License"></a></p>
+<p align="center"><a href="https://github.com/DailySaku/DailySaku-app/actions/workflows/build-apk.yml"><img src="https://github.com/DailySaku/DailySaku-app/actions/workflows/build-apk.yml/badge.svg" alt="Build APK"></a> <a href="https://github.com/DailySaku/DailySaku-app/releases"><img src="https://img.shields.io/badge/APK-rilis%20resmi%20v1.0.2-5B21B6" alt="Unduh APK Android rilis resmi"></a> <a href="https://dailysaku.github.io/DailySaku/"><img src="https://img.shields.io/badge/versi%20web-PWA-6D28D9" alt="Buka versi web DailySaku"></a> <a href="#lisensi"><img src="https://img.shields.io/badge/license-MIT-6D28D9" alt="License"></a></p>
 
 # DailySaku — Android App
 
-Aplikasi Android DailySaku (Capacitor), membungkus aplikasi web yang sama. APK yang tersedia adalah **rilis resmi v1.0.1 bertanda tangan (signed)**, dibagikan di luar Play Store.
+Aplikasi Android DailySaku (Capacitor), membungkus aplikasi web yang sama. APK yang tersedia adalah **rilis resmi v1.0.2 bertanda tangan (signed)**, dibagikan di luar Play Store.
 
 ## Unduh aplikasi Android
 
-[![Unduh APK DailySaku v1.0.1](https://img.shields.io/badge/Unduh%20APK-Android%20v1.0.1-7c3aed?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.1/DailySaku-v1.0.1.apk)
+[![Unduh APK DailySaku v1.0.2](https://img.shields.io/badge/Unduh%20APK-Android%20v1.0.2-6D28D9?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.2/DailySaku-v1.0.2.apk)
 
-**[⬇ Unduh APK langsung (rilis resmi v1.0.1)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.1/DailySaku-v1.0.1.apk)** · [Lihat halaman rilis](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.1)
+**[⬇ Unduh APK langsung (rilis resmi v1.0.2)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.2/DailySaku-v1.0.2.apk)** · [Lihat halaman rilis](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.2)
 
 <p align="center"><img src="https://github.com/DailySaku/DailySaku/raw/HEAD/.github/assets/mockup.png" alt="Mockup contoh ilustrasi DailySaku, angka contoh bukan data nyata" width="260"></p>
 
@@ -26,7 +26,7 @@ Aplikasi Android DailySaku (Capacitor), membungkus aplikasi web yang sama. APK y
 
 ## Instalasi APK
 
-Unduh [`DailySaku-v1.0.1.apk`](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.1/DailySaku-v1.0.1.apk) (rilis resmi bertanda tangan) dari [halaman rilis v1.0.1](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.1), buka di HP Android (8+), lalu izinkan instal dari sumber ini bila diminta karena APK dibagikan di luar Play Store. Unduh hanya dari rilis GitHub resmi DailySaku.
+Unduh [`DailySaku-v1.0.2.apk`](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.2/DailySaku-v1.0.2.apk) (rilis resmi bertanda tangan) dari [halaman rilis v1.0.2](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.2), buka di HP Android (8+), lalu izinkan instal dari sumber ini bila diminta karena APK dibagikan di luar Play Store. Unduh hanya dari rilis GitHub resmi DailySaku.
 
 ## Build dari sumber
 
