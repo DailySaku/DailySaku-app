@@ -51,6 +51,17 @@ jobs:
           # bawaan v6 "enhanced" adalah komponen proprietary Gradle.
           cache-provider: basic
       - run: npx cap sync android
+      # Plugin social-login menarik androidx.browser:1.9.0 hanya untuk
+      # provider Apple (butuh compileSdk 36/AGP 8.9.1); DailySaku hanya
+      # Google, jadi provider lain dimatikan eksplisit agar tidak resolve.
+      - name: Matikan provider SocialLogin non-Google
+        run: |
+          cat >> android/gradle.properties <<'EOF'
+          socialLogin.google.include=true
+          socialLogin.facebook.include=false
+          socialLogin.apple.include=false
+          socialLogin.twitter.include=false
+          EOF
       # android/ digenerate Capacitor di CI, jadi versi + signing rilis
       # disuntikkan di sini (sama dengan android/app/build.gradle lokal).
       - name: Suntik versi 1.0.0 + signing rilis ke build.gradle
