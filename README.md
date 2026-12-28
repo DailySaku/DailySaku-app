@@ -22,13 +22,16 @@ Unduh `DailySaku-debug.apk` dari Releases, buka di HP Android (8+), izinkan inst
 
 ## Build dari sumber
 
+Folder `android/` tidak disimpan di repo; folder itu dihasilkan Capacitor dari `capacitor.config.json` dan `www/` saat build pertama.
+
 ```bash
 npm install
+[ -d android ] || npx cap add android
 npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
 
-Atau pakai workflow GitHub Actions `build-apk.yml` (artifact APK debug + release unsigned).
+Atau pakai workflow GitHub Actions `build-apk.yml`: workflow menjalankan `npx cap add android` otomatis bila folder `android/` belum ada, lalu `npx cap sync android` dan menghasilkan artifact APK debug + release unsigned.
 
 ## Arsitektur
 
@@ -36,7 +39,7 @@ Atau pakai workflow GitHub Actions `build-apk.yml` (artifact APK debug + release
 .
 ├── capacitor.config.json
 ├── www/        # aplikasi web (sumber: repo DailySaku)
-├── android/    # proyek Android Capacitor, paket id.dailysaku.app
+├── android/    # dihasilkan Capacitor (cap add android), paket id.dailysaku.app
 └── .github/    # workflow build APK
 ```
 
