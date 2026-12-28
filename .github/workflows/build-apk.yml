@@ -11,6 +11,11 @@ jobs:
         with: {distribution: temurin, java-version: 17}
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci || npm install
+      - name: Generate Android project if missing
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
       - run: npx cap sync android
       - name: Build debug + release (unsigned placeholder)
         working-directory: android
