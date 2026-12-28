@@ -1,0 +1,10 @@
+{
+  "appId": "id.dailysaku.app",
+  "appName": "DailySaku",
+  "webDir": "www",
+  "backgroundColor": "#4c1d95",
+  "plugins": {
+    "SplashScreen": {"launchShowDuration": 1200, "backgroundColor": "#4c1d95", "showSpinner": false},
+    "LocalNotifications": {"smallIcon": "ic_stat_icon_config_sample", "iconColor": "#7c3aed"}
+  }
+}
