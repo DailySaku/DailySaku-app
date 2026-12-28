@@ -69,9 +69,9 @@ async function verifikasiPin(pin){
 }
 window.DailySakuPin={buatHashPin:buatHashPin,cocokPin:cocokPin,
   jedaBerikutnya:jedaBerikutnya,verifikasiPin:verifikasiPin,adaPin:adaPin};
-function overlay(html){var o=document.createElement('div');o.id='ds-pin';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#44168e;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit';o.innerHTML='<div style="max-width:340px;width:100%;text-align:center">'+html+'</div>';document.body.appendChild(o);return o}
+function overlay(html){var o=document.createElement('div');o.id='ds-pin';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#6D28D9;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit';o.innerHTML='<div style="max-width:340px;width:100%;text-align:center">'+html+'</div>';document.body.appendChild(o);return o}
 var inputStyle='width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:0;font-size:22px;text-align:center;letter-spacing:8px;margin:8px 0 16px;min-height:52px';
-var btnStyle='width:100%;padding:14px;border-radius:14px;border:0;background:#f5b841;color:#2a0f57;font-weight:700;font-size:16px;min-height:52px';
+var btnStyle='width:100%;padding:14px;border-radius:14px;border:0;background:#f5b841;color:#4C1D95;font-weight:700;font-size:16px;min-height:52px';
 var ghostStyle='width:100%;padding:12px;border-radius:14px;border:1px solid #ffffff66;background:transparent;color:#fff;margin-top:10px;min-height:48px';
 var labelStyle='display:block;text-align:left;font-size:14px;font-weight:700;margin-top:10px';
 function pesan(o,teks){var el=o.querySelector('#ds-msg');if(el)el.textContent=teks}
