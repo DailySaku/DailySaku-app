@@ -1,4 +1,4 @@
-name: Build APK (debug internal + release signed v1.0.1)
+name: Build APK (debug internal + release signed v1.0.2)
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: write
@@ -58,7 +58,7 @@ jobs:
       # perlu aset baru): mipmap legacy semua densitas, round dengan
       # mask lingkaran, adaptive foreground full-bleed (koin+saku di
       # tengah, aman dari crop mask) di atas background ungu palet
-      # icon #44168e. Verifikasi keras: ukuran tiap file + warna
+      # icon #6D28D9. Verifikasi keras: ukuran tiap file + warna
       # background wajib benar, kalau tidak workflow gagal di sini.
       - name: Pasang icon DailySaku (mipmap + adaptive)
         run: |
@@ -84,13 +84,13 @@ jobs:
               rnd.putalpha(mask.resize((legacy,legacy),Image.LANCZOS))
               rnd.save(d/"ic_launcher_round.png")
               src.resize((fg,fg),Image.LANCZOS).save(d/"ic_launcher_foreground.png")
-          # Background adaptive: ungu palet icon (tile #44168e), bukan
+          # Background adaptive: ungu palet icon (tile #6D28D9), bukan
           # putih default Capacitor.
           bg=res/"values"/"ic_launcher_background.xml"
           bg.parent.mkdir(parents=True,exist_ok=True)
           bg.write_text('<?xml version="1.0" encoding="utf-8"?>\n'
                         '<resources>\n'
-                        '    <color name="ic_launcher_background">#44168e</color>\n'
+                        '    <color name="ic_launcher_background">#6D28D9</color>\n'
                         '</resources>\n')
           # Adaptive icon XML (foreground + background di atas).
           anydpi=res/"mipmap-anydpi-v26";anydpi.mkdir(parents=True,exist_ok=True)
@@ -118,12 +118,12 @@ jobs:
                   with Image.open(p) as im:
                       if im.size!=(size,size):
                           sys.exit(f"::error::{p} ukuran {im.size}, harus {size}x{size}")
-          if "#44168e" not in bg.read_text():
-              sys.exit("::error::ic_launcher_background bukan #44168e")
+          if "#6D28D9" not in bg.read_text():
+              sys.exit("::error::ic_launcher_background bukan #6D28D9")
           for name in ("ic_launcher.xml","ic_launcher_round.xml"):
               if "ic_launcher_foreground" not in (anydpi/name).read_text():
                   sys.exit(f"::error::Adaptive icon {name} tidak menunjuk foreground")
-          print("Icon DailySaku terpasang: 5 densitas x (launcher+round+foreground), background #44168e.")
+          print("Icon DailySaku terpasang: 5 densitas x (launcher+round+foreground), background #6D28D9.")
           PYEOF
       # Plugin social-login 7.20.0 menarik androidx.browser:1.9.0 untuk
       # provider Apple (butuh compileSdk 36/AGP 8.9.1) dan bentrok dengan
@@ -161,14 +161,14 @@ jobs:
       # Injeksi di bawah memakai regex pada struktur bloknya dan
       # MEMVERIFIKASI hasilnya: pola tidak ketemu = workflow gagal keras
       # di sini, bukan APK unsigned yang lolos.
-      - name: Suntik versi 1.0.1 + signing rilis ke build.gradle
+      - name: Suntik versi 1.0.2 + signing rilis ke build.gradle
         run: |
           python3 - <<'PYEOF'
           import pathlib,re,sys
           f=pathlib.Path("android/app/build.gradle");g=f.read_text()
-          g,n=re.subn(r"versionCode \d+","versionCode 8",g)
+          g,n=re.subn(r"versionCode \d+","versionCode 9",g)
           assert n==1, "versionCode tidak ditemukan"
-          g,n=re.subn(r'versionName "[^"]+"','versionName "1.0.1"',g)
+          g,n=re.subn(r'versionName "[^"]+"','versionName "1.0.2"',g)
           assert n==1, "versionName tidak ditemukan"
           if "signingConfigs" not in g:
               signing = """    signingConfigs {
@@ -314,7 +314,7 @@ jobs:
           if-no-files-found: error
       # Rilis resmi dibuat CI sendiri (tanpa unduh artifact manual):
       # hanya saat workflow_dispatch di main, APK signed diganti nama
-      # DailySaku-v1.0.1.apk lalu gh release create/upload --clobber
+      # DailySaku-v1.0.2.apk lalu gh release create/upload --clobber
       # memakai GITHUB_TOKEN (permissions contents: write di atas).
       - name: Buat Release v1.0.0 resmi (APK signed)
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -333,21 +333,21 @@ jobs:
               echo "::error::$APK unsigned; rilis resmi dibatalkan."
               exit 1 ;;
           esac
-          cp "$APK" DailySaku-v1.0.1.apk
-          SHA=$(sha256sum DailySaku-v1.0.1.apk | cut -d' ' -f1)
+          cp "$APK" DailySaku-v1.0.2.apk
+          SHA=$(sha256sum DailySaku-v1.0.2.apk | cut -d' ' -f1)
           cat > /tmp/release-notes.md <<NOTES
-          DailySaku v1.0.1 — rilis perbaikan login Google native.
+          DailySaku v1.0.2 — palet Violet Cerah yang lebih terang.
 
           Aplikasi keuangan harian berbasis Capacitor: login Google native untuk backup Google Drive (scope drive.appdata), PIN opsional, pengingat harian 20.00, status bar tidak menimpa header.
 
-          - Android 8.0+ (minSdk 26), package id.dailysaku.app, versionCode 8
+          - Android 8.0+ (minSdk 26), package id.dailysaku.app, versionCode 9
           - APK release signed dengan keystore rilis DailySaku
-          - SHA-256 DailySaku-v1.0.1.apk: $SHA
+          - SHA-256 DailySaku-v1.0.2.apk: $SHA
           NOTES
-          if gh release view v1.0.1 >/dev/null 2>&1; then
-            gh release upload v1.0.1 DailySaku-v1.0.1.apk --clobber
-            gh release edit v1.0.1 --title "DailySaku v1.0.1" --notes-file /tmp/release-notes.md --prerelease=false --latest
+          if gh release view v1.0.2 >/dev/null 2>&1; then
+            gh release upload v1.0.2 DailySaku-v1.0.2.apk --clobber
+            gh release edit v1.0.2 --title "DailySaku v1.0.2" --notes-file /tmp/release-notes.md --prerelease=false --latest
           else
-            gh release create v1.0.1 DailySaku-v1.0.1.apk --title "DailySaku v1.0.1" --notes-file /tmp/release-notes.md --latest
+            gh release create v1.0.2 DailySaku-v1.0.2.apk --title "DailySaku v1.0.2" --notes-file /tmp/release-notes.md --latest
           fi
-          gh release view v1.0.1 --json url,tagName,isPrerelease,assets
+          gh release view v1.0.2 --json url,tagName,isPrerelease,assets
