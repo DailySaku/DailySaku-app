@@ -1,6 +1,6 @@
-<p align="center"><img src=".github/assets/banner.png" alt="DailySaku" width="100%"></p>
+<p align="center"><img src=".github/assets/banner.png" alt="DailySaku — patokan jatah harian dari sisa uang tercatatmu" width="100%"></p>
 
-<p align="center"><a href="https://github.com/DailySaku/DailySaku-app/releases"><img src="https://img.shields.io/badge/APK-build%20uji%20(debug)-4c1d95" alt="Unduh APK Android build uji"></a> <a href="https://dailysaku.github.io/DailySaku/"><img src="https://img.shields.io/badge/versi%20web-PWA-7c3aed" alt="Buka versi web DailySaku"></a> <a href="#lisensi"><img src="https://img.shields.io/badge/license-MIT-7c3aed" alt="License"></a></p>
+<p align="center"><a href="https://github.com/DailySaku/DailySaku-app/actions/workflows/build-apk.yml"><img src="https://github.com/DailySaku/DailySaku-app/actions/workflows/build-apk.yml/badge.svg" alt="Build APK"></a> <a href="https://github.com/DailySaku/DailySaku-app/releases"><img src="https://img.shields.io/badge/APK-build%20uji%20(debug)-4c1d95" alt="Unduh APK Android build uji"></a> <a href="https://dailysaku.github.io/DailySaku/"><img src="https://img.shields.io/badge/versi%20web-PWA-7c3aed" alt="Buka versi web DailySaku"></a> <a href="#lisensi"><img src="https://img.shields.io/badge/license-MIT-7c3aed" alt="License"></a></p>
 
 # DailySaku — Android App
 
@@ -12,7 +12,9 @@ Aplikasi Android DailySaku (Capacitor), membungkus aplikasi web yang sama. APK y
 
 **[⬇ Unduh APK langsung (build uji v1.0.0-uji)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.0-uji/DailySaku-debug.apk)** · [Lihat halaman rilis](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.0-uji)
 
-<p align="center"><img src=".github/assets/mockup.png" alt="Mockup DailySaku" width="260"></p>
+<p align="center"><img src="https://github.com/DailySaku/DailySaku/raw/HEAD/.github/assets/mockup.png" alt="Mockup contoh ilustrasi DailySaku, angka contoh bukan data nyata" width="260"></p>
+
+<p align="center"><em>Mockup contoh ilustrasi — angka bukan data nyata. Jatah aman adalah perkiraan patokan dari sisa uang tercatat, bukan jaminan uang cukup sampai akhir bulan; setoran tabungan tercatat sebagai pengeluaran.</em></p>
 
 
 ## Fitur native
@@ -31,13 +33,25 @@ Unduh [`DailySaku-debug.apk`](https://github.com/DailySaku/DailySaku-app/release
 Folder `android/` tidak disimpan di repo; folder itu dihasilkan Capacitor dari `capacitor.config.json` dan `www/` saat build pertama.
 
 ```bash
-npm install
+npm ci
 [ -d android ] || npx cap add android
 npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
 
 Atau pakai workflow GitHub Actions `build-apk.yml`: workflow menjalankan `npx cap add android` otomatis bila folder `android/` belum ada, lalu `npx cap sync android` dan menghasilkan artifact `dailysaku-debug-internal-BUKAN-RILIS` (uji internal) dan `dailysaku-release-UNSIGNED-BUKAN-DISTRIBUSI` (release belum ditandatangani keystore rilis, tidak untuk dibagikan/dipasang sebagai rilis).
+
+## Sinkronisasi web → www (satu sumber)
+
+Sumber kebenaran aplikasi adalah repo web [DailySaku](https://github.com/DailySaku/DailySaku) (`index.html`, `manifest.webmanifest`, ikon). Folder `www/` di repo ini adalah salinannya dengan **tepat satu perbedaan**: baris `<script src="native.js"></script>` sebelum `</body>` (jembatan native Android; `sw.js` versi web tidak ikut disalin). Jangan edit `www/index.html` langsung — ubah di repo web, lalu sinkronkan:
+
+```bash
+scripts/sync-www.sh ../DailySaku   # path clone repo web
+```
+
+CI (`build-apk.yml`, job `drift`) membandingkan `www/` dengan repo web pada setiap push/PR dan menggagalkan build bila ada drift selain baris `native.js` itu.
+
+Catatan rilis memakai template [.github/release-notes-template.md](.github/release-notes-template.md) (termasuk checksum SHA-256 dan syarat pemasangan).
 
 ## Arsitektur
 
