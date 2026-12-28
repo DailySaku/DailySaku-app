@@ -79,28 +79,56 @@ jobs:
           fi
       # android/ digenerate Capacitor di CI, jadi versi + signing rilis
       # disuntikkan di sini (sama dengan android/app/build.gradle lokal).
+      # PENTING: build.gradle hasil `cap add android` TIDAK memuat
+      # "debuggable false" di buildTypes.release (isinya minifyEnabled +
+      # proguardFiles), jadi injeksi lama yang menempel pada pola itu
+      # gagal diam-diam dan APK rilis v1.0.0 terbit unsigned
+      # (app-release-unsigned.apk, "paket tampaknya tidak valid" di HP).
+      # Injeksi di bawah memakai regex pada struktur bloknya dan
+      # MEMVERIFIKASI hasilnya: pola tidak ketemu = workflow gagal keras
+      # di sini, bukan APK unsigned yang lolos.
       - name: Suntik versi 1.0.0 + signing rilis ke build.gradle
         run: |
           python3 - <<'PYEOF'
-          import pathlib,re
+          import pathlib,re,sys
           f=pathlib.Path("android/app/build.gradle");g=f.read_text()
-          g=re.sub(r"versionCode \d+","versionCode 7",g)
-          g=re.sub(r'versionName "[^"]+"','versionName "1.0.0"',g)
+          g,n=re.subn(r"versionCode \d+","versionCode 7",g)
+          assert n==1, "versionCode tidak ditemukan"
+          g,n=re.subn(r'versionName "[^"]+"','versionName "1.0.0"',g)
+          assert n==1, "versionName tidak ditemukan"
           if "signingConfigs" not in g:
-              g=g.replace("    buildTypes {", """    signingConfigs {
+              signing = """    signingConfigs {
                   release {
                       def ksPath = System.getenv("DAILYSAKU_KEYSTORE_PATH")
-                      if (ksPath) {
-                          storeFile file(ksPath)
-                          storePassword System.getenv("DAILYSAKU_KEYSTORE_PASSWORD")
-                          keyAlias System.getenv("DAILYSAKU_KEY_ALIAS") ?: "dailysaku"
-                          keyPassword System.getenv("DAILYSAKU_KEY_PASSWORD") ?: System.getenv("DAILYSAKU_KEYSTORE_PASSWORD")
+                      if (!ksPath) {
+                          throw new GradleException("DAILYSAKU_KEYSTORE_PATH kosong: signing rilis tidak bisa jalan")
                       }
+                      storeFile file(ksPath)
+                      storePassword System.getenv("DAILYSAKU_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("DAILYSAKU_KEY_ALIAS") ?: "dailysaku"
+                      keyPassword System.getenv("DAILYSAKU_KEY_PASSWORD") ?: System.getenv("DAILYSAKU_KEYSTORE_PASSWORD")
                   }
               }
-              buildTypes {""")
-              g=g.replace("        release {\n            debuggable false","        release {\n            signingConfig signingConfigs.release\n            debuggable false")
-          f.write_text(g);print("build.gradle dipatch")
+          """
+              g,n=re.subn(r"(?m)^(\s*)buildTypes\s*\{", signing + r"\1buildTypes {", g, count=1)
+              assert n==1, "blok buildTypes tidak ditemukan"
+          if "signingConfig signingConfigs.release" not in g:
+              # Sisipkan sebagai baris pertama buildTypes.release, apa pun
+              # isi bloknya (jangan menempel pada debuggable/minifyEnabled).
+              g,n=re.subn(r"(buildTypes\s*\{\s*release\s*\{)",
+                          r"\1\n            signingConfig signingConfigs.release\n            debuggable false",
+                          g, count=1)
+              assert n==1, "blok buildTypes.release tidak ditemukan"
+          # Verifikasi keras sebelum build: ketiga penanda wajib ada.
+          for marker in ("signingConfigs {", "signingConfig signingConfigs.release",
+                         "DAILYSAKU_KEYSTORE_PATH"):
+              if marker not in g:
+                  sys.exit(f"::error::Injeksi signing gagal, penanda hilang: {marker}")
+          f.write_text(g)
+          print("build.gradle dipatch + terverifikasi:")
+          for line in g.splitlines():
+              if "signing" in line or "version" in line:
+                  print(" ", line.strip())
           # Lapis kedua: paksa androidx.browser ke 1.4.0 di semua
           # konfigurasi semua subproject. 1.4.0 adalah versi strictly
           # dari androidbrowserhelper 2.5.0 (jalur Google) dan cukup
@@ -127,16 +155,29 @@ jobs:
       # Keystore rilis dari GitHub Secrets (tidak pernah masuk repo):
       # DAILYSAKU_KEYSTORE_B64, DAILYSAKU_KEYSTORE_PASSWORD,
       # DAILYSAKU_KEY_ALIAS, DAILYSAKU_KEY_PASSWORD.
+      # Tanpa keystore tidak ada APK rilis: gagal keras di sini, jangan
+      # pernah menghasilkan app-release-unsigned.apk lagi. (Konsekuensi:
+      # PR dari fork tanpa secrets akan gagal di langkah ini — memang
+      # disengaja, rilis unsigned tidak boleh lolos diam-diam.)
       - name: Siapkan keystore rilis dari secrets
         env:
           KS_B64: ${{ secrets.DAILYSAKU_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.DAILYSAKU_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.DAILYSAKU_KEY_ALIAS }}
         run: |
-          if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/dailysaku-release.jks"
-            echo "DAILYSAKU_KEYSTORE_PATH=$RUNNER_TEMP/dailysaku-release.jks" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Secret keystore belum dipasang; release akan unsigned."
+          set -euo pipefail
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::Secret DAILYSAKU_KEYSTORE_B64 / DAILYSAKU_KEYSTORE_PASSWORD kosong. APK rilis tidak akan dibuat unsigned."
+            exit 1
           fi
+          printf '%s' "$KS_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/dailysaku-release.jks"
+          test -s "$RUNNER_TEMP/dailysaku-release.jks"
+          # Buktikan keystore bisa dibuka dengan password + alias secret
+          # sebelum build panjang; salah tempel secret gagal di sini.
+          keytool -list -keystore "$RUNNER_TEMP/dailysaku-release.jks" \
+            -storepass "$KS_PASS" -alias "${KS_ALIAS:-dailysaku}" >/dev/null
+          echo "DAILYSAKU_KEYSTORE_PATH=$RUNNER_TEMP/dailysaku-release.jks" >> "$GITHUB_ENV"
+          echo "Keystore rilis valid, alias ${KS_ALIAS:-dailysaku} ditemukan."
       - name: Build debug (internal) + release signed
         working-directory: android
         env:
@@ -144,6 +185,28 @@ jobs:
           DAILYSAKU_KEY_ALIAS: ${{ secrets.DAILYSAKU_KEY_ALIAS }}
           DAILYSAKU_KEY_PASSWORD: ${{ secrets.DAILYSAKU_KEY_PASSWORD }}
         run: ./gradlew assembleDebug assembleRelease
+      # Gerbang terakhir sebelum artifact/rilis: APK release WAJIB
+      # bertanda tangan keystore rilis DailySaku. Nama file unsigned,
+      # apksigner gagal, atau sidik jari penandatangan bukan keystore
+      # rilis (SHA-1 OAuth Android) = workflow gagal keras.
+      - name: Verifikasi tanda tangan APK release (apksigner)
+        run: |
+          set -euo pipefail
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n1)
+          echo "APK release: $APK"
+          case "$APK" in
+            *unsigned*)
+              echo "::error::$APK unsigned. Signing injection gagal; rilis dibatalkan."
+              exit 1 ;;
+          esac
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee /tmp/apksigner.txt
+          EXPECTED="64a2ae6e60679e2e367775f1ed0969280f715e96"
+          if ! tr -d ': ' < /tmp/apksigner.txt | grep -qi "$EXPECTED"; then
+            echo "::error::Sidik jari penandatangan bukan keystore rilis DailySaku ($EXPECTED)."
+            exit 1
+          fi
+          echo "APK release terverifikasi signed keystore rilis DailySaku."
       - name: Checksum SHA-256 APK
         run: |
           cd android/app/build/outputs/apk
@@ -180,6 +243,11 @@ jobs:
             exit 1
           fi
           APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n1)
+          case "$APK" in
+            *unsigned*)
+              echo "::error::$APK unsigned; rilis resmi dibatalkan."
+              exit 1 ;;
+          esac
           cp "$APK" DailySaku-v1.0.0.apk
           SHA=$(sha256sum DailySaku-v1.0.0.apk | cut -d' ' -f1)
           cat > /tmp/release-notes.md <<NOTES
