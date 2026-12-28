@@ -263,7 +263,7 @@ if(diAplikasi&&socialLogin){
       else if(setelah)setelah(true);
     }catch(e){
       if(window.tombolDriveSibuk)window.tombolDriveSibuk(false);
-      alert('Login Google dibatalkan atau gagal. Coba lagi ya.');
+      alert('Login Google dibatalkan atau gagal. Coba lagi ya.'+((e&&e.message)?'\n('+e.message+')':''));
       if(setelah)setelah(false);
     }
   };
@@ -303,7 +303,7 @@ document.addEventListener('DOMContentLoaded',async function(){
     if(window.statusAwalDrive)window.statusAwalDrive();
   }
   await unlock();
-  if((isNative||window.DailySakuNative)&&!adaPin()&&!localStorage.getItem('ds_pin_offered'))setTimeout(setPin,800);
+  /* PIN tidak ditawarkan di awal; atur dari Profil bila mau. */
   scheduleReminder();
   if(isNative&&Cap.Plugins.SplashScreen)Cap.Plugins.SplashScreen.hide().catch(function(){});
 });
