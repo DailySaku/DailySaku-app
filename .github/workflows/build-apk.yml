@@ -1,7 +1,7 @@
 name: Build APK (debug internal + release signed v1.0.0)
 on: [push, pull_request, workflow_dispatch]
 permissions:
-  contents: read
+  contents: write
 jobs:
   # Satu sumber: www/ harus sama dengan repo web DailySaku, kecuali satu
   # baris <script src="native.js"></script> khusus Android. Lihat
@@ -164,3 +164,37 @@ jobs:
             android/app/build/outputs/apk/release/*.apk
             SHA256SUMS.txt
           if-no-files-found: error
+      # Rilis resmi dibuat CI sendiri (tanpa unduh artifact manual):
+      # hanya saat workflow_dispatch di main, APK signed diganti nama
+      # DailySaku-v1.0.0.apk lalu gh release create/upload --clobber
+      # memakai GITHUB_TOKEN (permissions contents: write di atas).
+      - name: Buat Release v1.0.0 resmi (APK signed)
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KS_B64: ${{ secrets.DAILYSAKU_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KS_B64" ]; then
+            echo "::error::Secret keystore belum dipasang; APK release unsigned, rilis resmi dibatalkan."
+            exit 1
+          fi
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n1)
+          cp "$APK" DailySaku-v1.0.0.apk
+          SHA=$(sha256sum DailySaku-v1.0.0.apk | cut -d' ' -f1)
+          cat > /tmp/release-notes.md <<NOTES
+          DailySaku v1.0.0 — rilis resmi pertama.
+
+          Aplikasi keuangan harian berbasis Capacitor: login Google native untuk backup Google Drive (scope drive.appdata), PIN opsional, pengingat harian 20.00, status bar tidak menimpa header.
+
+          - Android 8.0+ (minSdk 26), package id.dailysaku.app, versionCode 7
+          - APK release signed dengan keystore rilis DailySaku
+          - SHA-256 DailySaku-v1.0.0.apk: $SHA
+          NOTES
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 DailySaku-v1.0.0.apk --clobber
+            gh release edit v1.0.0 --title "DailySaku v1.0.0" --notes-file /tmp/release-notes.md --prerelease=false --latest
+          else
+            gh release create v1.0.0 DailySaku-v1.0.0.apk --title "DailySaku v1.0.0" --notes-file /tmp/release-notes.md --latest
+          fi
+          gh release view v1.0.0 --json url,tagName,isPrerelease,assets
