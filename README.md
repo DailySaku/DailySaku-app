@@ -8,9 +8,9 @@ Aplikasi Android DailySaku (Capacitor), membungkus aplikasi web yang sama. APK y
 
 ## Unduh aplikasi Android
 
-[![Unduh APK DailySaku (build uji)](https://img.shields.io/badge/Unduh%20APK-Android%20(build%20uji)-7c3aed?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.1-uji/DailySaku-v1.0.1-uji.apk)
+[![Unduh APK DailySaku (build uji)](https://img.shields.io/badge/Unduh%20APK-Android%20(build%20uji)-7c3aed?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.2-uji/DailySaku-v1.0.2-uji.apk)
 
-**[⬇ Unduh APK langsung (build uji v1.0.1-uji)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.1-uji/DailySaku-v1.0.1-uji.apk)** · [Lihat halaman rilis](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.1-uji)
+**[⬇ Unduh APK langsung (build uji v1.0.2-uji)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.2-uji/DailySaku-v1.0.2-uji.apk)** · [Lihat halaman rilis](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.2-uji)
 
 <p align="center"><img src="https://github.com/DailySaku/DailySaku/raw/HEAD/.github/assets/mockup.png" alt="Mockup contoh ilustrasi DailySaku, angka contoh bukan data nyata" width="260"></p>
 
@@ -26,7 +26,7 @@ Aplikasi Android DailySaku (Capacitor), membungkus aplikasi web yang sama. APK y
 
 ## Instalasi APK
 
-Unduh [`DailySaku-v1.0.1-uji.apk`](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.1-uji/DailySaku-v1.0.1-uji.apk) (build uji/debug, belum ditandatangani untuk rilis) dari [halaman rilis v1.0.1-uji](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.1-uji), buka di HP Android (8+), lalu izinkan instal dari sumber ini bila diminta. Karena ini build uji, pasang hanya bila kamu paham risikonya; versi web/PWA tetap cara pakai utama.
+Unduh [`DailySaku-v1.0.2-uji.apk`](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.2-uji/DailySaku-v1.0.2-uji.apk) (build uji/debug, belum ditandatangani untuk rilis) dari [halaman rilis v1.0.2-uji](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.2-uji), buka di HP Android (8+), lalu izinkan instal dari sumber ini bila diminta. Karena ini build uji, pasang hanya bila kamu paham risikonya; versi web/PWA tetap cara pakai utama.
 
 ## Build dari sumber
 
