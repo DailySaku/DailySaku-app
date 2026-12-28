@@ -1,16 +1,16 @@
 <p align="center"><img src=".github/assets/banner.png" alt="DailySaku — patokan jatah harian dari sisa uang tercatatmu" width="100%"></p>
 
-<p align="center"><a href="https://github.com/DailySaku/DailySaku-app/actions/workflows/build-apk.yml"><img src="https://github.com/DailySaku/DailySaku-app/actions/workflows/build-apk.yml/badge.svg" alt="Build APK"></a> <a href="https://github.com/DailySaku/DailySaku-app/releases"><img src="https://img.shields.io/badge/APK-build%20uji%20(debug)-4c1d95" alt="Unduh APK Android build uji"></a> <a href="https://dailysaku.github.io/DailySaku/"><img src="https://img.shields.io/badge/versi%20web-PWA-7c3aed" alt="Buka versi web DailySaku"></a> <a href="#lisensi"><img src="https://img.shields.io/badge/license-MIT-7c3aed" alt="License"></a></p>
+<p align="center"><a href="https://github.com/DailySaku/DailySaku-app/actions/workflows/build-apk.yml"><img src="https://github.com/DailySaku/DailySaku-app/actions/workflows/build-apk.yml/badge.svg" alt="Build APK"></a> <a href="https://github.com/DailySaku/DailySaku-app/releases"><img src="https://img.shields.io/badge/APK-build%20uji%20(debug)-4c1d95" alt="Unduh APK Android "></a> <a href="https://dailysaku.github.io/DailySaku/"><img src="https://img.shields.io/badge/versi%20web-PWA-7c3aed" alt="Buka versi web DailySaku"></a> <a href="#lisensi"><img src="https://img.shields.io/badge/license-MIT-7c3aed" alt="License"></a></p>
 
 # DailySaku — Android App
 
-Aplikasi Android DailySaku (Capacitor), membungkus aplikasi web yang sama. APK yang tersedia saat ini adalah **build uji (debug)**, belum rilis produksi.
+Aplikasi Android DailySaku (Capacitor), membungkus aplikasi web yang sama. APK yang tersedia saat ini adalah ** (debug)**, belum rilis produksi.
 
 ## Unduh aplikasi Android
 
-[![Unduh APK DailySaku (build uji)](https://img.shields.io/badge/Unduh%20APK-Android%20(build%20uji)-7c3aed?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.5-uji/DailySaku-v1.0.5-uji.apk)
+[![Unduh APK DailySaku ()](https://img.shields.io/badge/Unduh%20APK-Android%20(build%20uji)-7c3aed?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.0/DailySaku-v1.0.0.apk)
 
-**[⬇ Unduh APK langsung (build uji v1.0.5-uji)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.5-uji/DailySaku-v1.0.5-uji.apk)** · [Lihat halaman rilis](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.5-uji)
+**[⬇ Unduh APK langsung ( v1.0.0)](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.0/DailySaku-v1.0.0.apk)** · [Lihat halaman rilis](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.0)
 
 <p align="center"><img src="https://github.com/DailySaku/DailySaku/raw/HEAD/.github/assets/mockup.png" alt="Mockup contoh ilustrasi DailySaku, angka contoh bukan data nyata" width="260"></p>
 
@@ -26,7 +26,7 @@ Aplikasi Android DailySaku (Capacitor), membungkus aplikasi web yang sama. APK y
 
 ## Instalasi APK
 
-Unduh [`DailySaku-v1.0.5-uji.apk`](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.5-uji/DailySaku-v1.0.5-uji.apk) (build uji/debug, belum ditandatangani untuk rilis) dari [halaman rilis v1.0.5-uji](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.5-uji), buka di HP Android (8+), lalu izinkan instal dari sumber ini bila diminta. Karena ini build uji, pasang hanya bila kamu paham risikonya; versi web/PWA tetap cara pakai utama.
+Unduh [`DailySaku-v1.0.0.apk`](https://github.com/DailySaku/DailySaku-app/releases/download/v1.0.0/DailySaku-v1.0.0.apk) (/debug, belum ditandatangani untuk rilis) dari [halaman rilis v1.0.0](https://github.com/DailySaku/DailySaku-app/releases/tag/v1.0.0), buka di HP Android (8+), lalu izinkan instal dari sumber ini bila diminta. Karena ini , pasang hanya bila kamu paham risikonya; versi web/PWA tetap cara pakai utama.
 
 ## Build dari sumber
 
@@ -67,7 +67,7 @@ Catatan rilis memakai template [.github/release-notes-template.md](.github/relea
 
 ## Roadmap (repo Android)
 
-- [x] APK Android build uji pertama (debug)
+- [x] APK Android  pertama (debug)
 - [x] Kunci PIN opsional + pengingat catat 20.00
 - [ ] Login Google native di Android (OAuth client Android + SHA-1 keystore)
 - [x] Kunci PIN PBKDF2
