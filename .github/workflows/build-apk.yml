@@ -1,26 +1,80 @@
-name: Build APK
-on: [push, workflow_dispatch]
+name: Build APK (debug internal + release unsigned, bukan distribusi)
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
-  build:
+  # Satu sumber: www/ harus sama dengan repo web DailySaku, kecuali satu
+  # baris <script src="native.js"></script> khusus Android. Lihat
+  # "Sinkronisasi web -> www" di README dan scripts/sync-www.sh.
+  drift:
+    name: Cek drift web vs www
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 20, cache: npm}
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: 17}
-      - uses: gradle/actions/setup-gradle@v4
-      - run: npm ci || npm install
-      - name: Generate Android project if missing
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Ambil repo web (sumber kebenaran)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: DailySaku/DailySaku
+          path: .web-src
+      - name: Bandingkan www dengan web
+        run: |
+          set -euo pipefail
+          grep -vxF '<script src="native.js"></script>' www/index.html > /tmp/www-index.html
+          if ! diff -u .web-src/index.html /tmp/www-index.html; then
+            echo "::error::www/index.html drift dari repo web DailySaku. Jalankan scripts/sync-www.sh lalu commit hasilnya."
+            exit 1
+          fi
+          for f in manifest.webmanifest favicon.png icon-192.png icon-512.png; do
+            cmp ".web-src/$f" "www/$f" || { echo "::error::www/$f drift dari repo web"; exit 1; }
+          done
+          echo "www sinkron dengan repo web (selain baris native.js)."
+  build:
+    needs: drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26, cache: npm}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: {distribution: temurin, java-version: 21}
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # Provider cache "basic" (MIT, di atas actions/cache); provider
+          # bawaan v6 "enhanced" adalah komponen proprietary Gradle.
+          cache-provider: basic
+      # Tanpa fallback: lockfile harus cocok persis, kalau tidak build gagal
+      # (fallback npm install diam-diam mengubah versi dependensi).
+      - run: npm ci
+      - name: Generate Android project if missing (Capacitor resmi)
         run: |
           if [ ! -d android ]; then
             npx cap add android
           fi
       - run: npx cap sync android
-      - name: Build debug + release (unsigned placeholder)
+      # Debug: ditandatangani debug key bawaan runner — HANYA uji internal,
+      # bukan untuk dibagikan sebagai rilis.
+      # Release: UNSIGNED (belum ada keystore rilis) — tidak bisa dipasang/
+      # didistribusikan; hanya membuktikan build release lolos kompilasi.
+      - name: Build debug (internal) + release unsigned (bukan distribusi)
         working-directory: android
         run: ./gradlew assembleDebug assembleRelease
-      - uses: actions/upload-artifact@v4
+      - name: Checksum SHA-256 APK
+        run: |
+          cd android/app/build/outputs/apk
+          sha256sum debug/*.apk release/*.apk | tee "$GITHUB_WORKSPACE/SHA256SUMS.txt"
+      - name: Artifact debug (internal, bukan rilis)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dailysaku-apk
-          path: android/app/build/outputs/apk/**/*.apk
+          name: dailysaku-debug-internal-BUKAN-RILIS
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            SHA256SUMS.txt
+          if-no-files-found: error
+      - name: Artifact release unsigned (tidak untuk distribusi)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dailysaku-release-UNSIGNED-BUKAN-DISTRIBUSI
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            SHA256SUMS.txt
+          if-no-files-found: error
