@@ -37,11 +37,6 @@ jobs:
         with: {node-version: 26, cache: npm}
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: {distribution: temurin, java-version: 21}
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          # Provider cache "basic" (MIT, di atas actions/cache); provider
-          # bawaan v6 "enhanced" adalah komponen proprietary Gradle.
-          cache-provider: basic
       # Tanpa fallback: lockfile harus cocok persis, kalau tidak build gagal
       # (fallback npm install diam-diam mengubah versi dependensi).
       - run: npm ci
@@ -50,6 +45,11 @@ jobs:
           if [ ! -d android ]; then
             npx cap add android
           fi
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # Provider cache "basic" (MIT, di atas actions/cache); provider
+          # bawaan v6 "enhanced" adalah komponen proprietary Gradle.
+          cache-provider: basic
       - run: npx cap sync android
       # Debug: ditandatangani debug key bawaan runner — HANYA uji internal,
       # bukan untuk dibagikan sebagai rilis.
