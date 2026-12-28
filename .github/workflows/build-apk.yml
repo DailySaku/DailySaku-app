@@ -51,9 +51,16 @@ jobs:
           # bawaan v6 "enhanced" adalah komponen proprietary Gradle.
           cache-provider: basic
       - run: npx cap sync android
-      # Plugin social-login menarik androidx.browser:1.9.0 hanya untuk
-      # provider Apple (butuh compileSdk 36/AGP 8.9.1); DailySaku hanya
-      # Google, jadi provider lain dimatikan eksplisit agar tidak resolve.
+      # Plugin social-login 7.20.0 menarik androidx.browser:1.9.0 untuk
+      # provider Apple (butuh compileSdk 36/AGP 8.9.1) dan bentrok dengan
+      # strictly 1.4.0 dari androidbrowserhelper (consistent resolution).
+      # DailySaku hanya Google. include=false saja TIDAK cukup: hook
+      # cap sync menulis dependencyType=compileOnly di gradle.properties
+      # milik plugin, dan build.gradle plugin mengecek dependencyType
+      # lebih dulu, jadi browser:1.9.0 tetap dideklarasikan compileOnly.
+      # Karena itu dependencyType provider non-Google diubah ke "none"
+      # (bukan compileOnly, include tetap false) agar dependensinya
+      # tidak dideklarasikan sama sekali.
       - name: Matikan provider SocialLogin non-Google
         run: |
           cat >> android/gradle.properties <<'EOF'
@@ -62,6 +69,11 @@ jobs:
           socialLogin.apple.include=false
           socialLogin.twitter.include=false
           EOF
+          PLUGIN_PROPS=node_modules/@capgo/capacitor-social-login/android/gradle.properties
+          if [ -f "$PLUGIN_PROPS" ]; then
+            sed -i -E 's/^socialLogin\.(facebook|apple|twitter)\.dependencyType=.*/socialLogin.\1.dependencyType=none/' "$PLUGIN_PROPS"
+            grep '^socialLogin\.' "$PLUGIN_PROPS"
+          fi
       # android/ digenerate Capacitor di CI, jadi versi + signing rilis
       # disuntikkan di sini (sama dengan android/app/build.gradle lokal).
       - name: Suntik versi 1.0.0 + signing rilis ke build.gradle
@@ -86,6 +98,28 @@ jobs:
               buildTypes {""")
               g=g.replace("        release {\n            debuggable false","        release {\n            signingConfig signingConfigs.release\n            debuggable false")
           f.write_text(g);print("build.gradle dipatch")
+          # Lapis kedua: paksa androidx.browser ke 1.4.0 di semua
+          # konfigurasi semua subproject. 1.4.0 adalah versi strictly
+          # dari androidbrowserhelper 2.5.0 (jalur Google) dan cukup
+          # untuk API CustomTabs lama yang dipakai provider Apple
+          # (yang dimatikan); 1.9.0 butuh compileSdk 36. force +
+          # dependencySubstitution sekaligus agar tidak ada jalur
+          # resolusi yang bisa menarik versi lain.
+          r=pathlib.Path("android/build.gradle");h=r.read_text()
+          if "androidx.browser:browser:1.4.0" not in h:
+              h+=("""
+          allprojects {
+              configurations.configureEach {
+                  resolutionStrategy {
+                      force 'androidx.browser:browser:1.4.0'
+                      dependencySubstitution {
+                          substitute module('androidx.browser:browser') using module('androidx.browser:browser:1.4.0')
+                      }
+                  }
+              }
+          }
+          """)
+              r.write_text(h);print("root build.gradle: browser dipaksa 1.4.0")
           PYEOF
       # Keystore rilis dari GitHub Secrets (tidak pernah masuk repo):
       # DAILYSAKU_KEYSTORE_B64, DAILYSAKU_KEYSTORE_PASSWORD,
