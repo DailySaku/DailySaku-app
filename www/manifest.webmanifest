@@ -1,0 +1,31 @@
+{
+  "name": "DailySaku — Keuangan Harian",
+  "short_name": "DailySaku",
+  "lang": "id",
+  "description": "Aplikasi keuangan harian untuk mengatur uang saku, anggaran, dan jatah aman harian.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f4f2fb",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
