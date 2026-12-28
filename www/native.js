@@ -237,8 +237,50 @@ function driveLewatWeb(){
   $('ds-drive-close').onclick=function(){o.remove();if(loginTerbuka&&window.loginLewati)window.loginLewati()};
 }
 window.DailySakuDriveWeb={diAplikasi:diAplikasi,bukaWeb:bukaWeb,driveLewatWeb:driveLewatWeb};
-if(diAplikasi){
-  /* Cegat semua jalur GIS sebelum script Google dimuat. */
+/* Login Google native (Capacitor SocialLogin): akun dipilih di UI sistem
+   Android, access token dipakai langsung ke Drive API (scope appdata).
+   Butuh OAuth client Android (package id.dailysaku.app + SHA-1 keystore
+   rilis) di proyek Google Cloud yang sama; webClientId di bawah adalah
+   OAuth client Web yang sudah dipakai versi web. */
+var WEB_CLIENT_ID='18425965449-2nv6gjpjpa58juoldb33qerp5ph5aoq7.apps.googleusercontent.com';
+var socialLogin=(isNative&&Cap.Plugins&&Cap.Plugins.SocialLogin)||null;
+var socialSiap=false;
+async function loginGoogleNative(){
+  if(!socialSiap){await socialLogin.initialize({google:{webClientId:WEB_CLIENT_ID,mode:'online'}});socialSiap=true}
+  var res=await socialLogin.login({provider:'google',options:{scopes:['https://www.googleapis.com/auth/drive.appdata']}});
+  var r=(res&&res.result)||res||{};
+  var tok=r.accessToken&&(r.accessToken.token||r.accessToken);
+  if(!tok)throw new Error('token kosong');
+  return tok;
+}
+if(diAplikasi&&socialLogin){
+  window.hubungkanDrive=async function(setelah,maksud){
+    try{
+      window.driveToken=await loginGoogleNative();
+      localStorage.setItem('sm_drive','1');
+      if(window.statusAwalDrive)window.statusAwalDrive();
+      if(window.setelahLoginDrive)window.setelahLoginDrive(setelah,maksud);
+      else if(setelah)setelah(true);
+    }catch(e){
+      if(window.tombolDriveSibuk)window.tombolDriveSibuk(false);
+      alert('Login Google dibatalkan atau gagal. Coba lagi ya.');
+      if(setelah)setelah(false);
+    }
+  };
+  window.loginDriveLanjut=function(){window.hubungkanDrive(function(ok){if(ok===false)return;if(window.tutupLogin)window.tutupLogin(function(){if(window.mulaiOnboarding)window.mulaiOnboarding()})})};
+  var pulihAsli=window.pulihkanDariDrive;
+  window.pulihkanDariDrive=function(setelah,langsung){
+    if(window.driveToken&&pulihAsli)return pulihAsli(setelah,langsung);
+    window.hubungkanDrive(function(ok){if(ok&&pulihAsli)pulihAsli(setelah,true);else if(setelah)setelah(false)},'pulihkan');
+  };
+  window.putuskanDrive=async function(){
+    try{await socialLogin.logout({provider:'google'})}catch(e){}
+    window.driveToken=null;window.driveFileId=null;
+    localStorage.removeItem('sm_drive');
+    if(window.statusAwalDrive)window.statusAwalDrive();
+  };
+}else if(diAplikasi){
+  /* APK manual lama tanpa plugin: jalur web seperti sebelumnya. */
   window.hubungkanDrive=function(setelah,maksud){driveLewatWeb();if(maksud==='pulihkan'&&setelah)setelah(false)};
   window.loginDriveLanjut=function(){driveLewatWeb()};
   window.pulihkanDariDrive=function(setelah){driveLewatWeb();if(setelah)setelah(false)};
@@ -255,7 +297,7 @@ if(diAplikasi){
 
 document.addEventListener('DOMContentLoaded',async function(){
   settingsCard();
-  if(diAplikasi){
+  if(diAplikasi&&!socialLogin){
     var ubahLabel=function(){var b=$('login-drive-btn');if(b){var sp=b.querySelector('span');if(sp&&sp.textContent!=='Backup Drive lewat Web')sp.textContent='Backup Drive lewat Web'}};
     ubahLabel();new MutationObserver(ubahLabel).observe(document.body,{childList:true,subtree:true});
     if(window.statusAwalDrive)window.statusAwalDrive();
