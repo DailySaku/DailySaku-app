@@ -58,9 +58,12 @@ jobs:
       # cap sync menulis dependencyType=compileOnly di gradle.properties
       # milik plugin, dan build.gradle plugin mengecek dependencyType
       # lebih dulu, jadi browser:1.9.0 tetap dideklarasikan compileOnly.
-      # Karena itu dependencyType provider non-Google diubah ke "none"
-      # (bukan compileOnly, include tetap false) agar dependensinya
-      # tidak dideklarasikan sama sekali.
+      # dependencyType provider non-Google WAJIB compileOnly (include
+      # tetap false): kode plugin tetap mereferensikan FacebookProvider/
+      # AppleProvider, jadi "none" membuat javac cannot find symbol
+      # kelas SDK Facebook. compileOnly cukup untuk kompilasi tanpa
+      # membundel SDK-nya; browser:1.9.0 compileOnly dari Apple
+      # dipaksa turun ke 1.4.0 di langkah suntik di bawah.
       - name: Matikan provider SocialLogin non-Google
         run: |
           cat >> android/gradle.properties <<'EOF'
@@ -71,7 +74,7 @@ jobs:
           EOF
           PLUGIN_PROPS=node_modules/@capgo/capacitor-social-login/android/gradle.properties
           if [ -f "$PLUGIN_PROPS" ]; then
-            sed -i -E 's/^socialLogin\.(facebook|apple|twitter)\.dependencyType=.*/socialLogin.\1.dependencyType=none/' "$PLUGIN_PROPS"
+            sed -i -E 's/^socialLogin\.(facebook|apple|twitter)\.dependencyType=.*/socialLogin.\1.dependencyType=compileOnly/' "$PLUGIN_PROPS"
             grep '^socialLogin\.' "$PLUGIN_PROPS"
           fi
       # android/ digenerate Capacitor di CI, jadi versi + signing rilis
