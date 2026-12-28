@@ -1,4 +1,4 @@
-name: Build APK (debug internal + release unsigned, bukan distribusi)
+name: Build APK (debug internal + release signed v1.0.0)
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -51,12 +51,50 @@ jobs:
           # bawaan v6 "enhanced" adalah komponen proprietary Gradle.
           cache-provider: basic
       - run: npx cap sync android
-      # Debug: ditandatangani debug key bawaan runner — HANYA uji internal,
-      # bukan untuk dibagikan sebagai rilis.
-      # Release: UNSIGNED (belum ada keystore rilis) — tidak bisa dipasang/
-      # didistribusikan; hanya membuktikan build release lolos kompilasi.
-      - name: Build debug (internal) + release unsigned (bukan distribusi)
+      # android/ digenerate Capacitor di CI, jadi versi + signing rilis
+      # disuntikkan di sini (sama dengan android/app/build.gradle lokal).
+      - name: Suntik versi 1.0.0 + signing rilis ke build.gradle
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib,re
+          f=pathlib.Path("android/app/build.gradle");g=f.read_text()
+          g=re.sub(r"versionCode \d+","versionCode 7",g)
+          g=re.sub(r'versionName "[^"]+"','versionName "1.0.0"',g)
+          if "signingConfigs" not in g:
+              g=g.replace("    buildTypes {", """    signingConfigs {
+                  release {
+                      def ksPath = System.getenv("DAILYSAKU_KEYSTORE_PATH")
+                      if (ksPath) {
+                          storeFile file(ksPath)
+                          storePassword System.getenv("DAILYSAKU_KEYSTORE_PASSWORD")
+                          keyAlias System.getenv("DAILYSAKU_KEY_ALIAS") ?: "dailysaku"
+                          keyPassword System.getenv("DAILYSAKU_KEY_PASSWORD") ?: System.getenv("DAILYSAKU_KEYSTORE_PASSWORD")
+                      }
+                  }
+              }
+              buildTypes {""")
+              g=g.replace("        release {\n            debuggable false","        release {\n            signingConfig signingConfigs.release\n            debuggable false")
+          f.write_text(g);print("build.gradle dipatch")
+          PYEOF
+      # Keystore rilis dari GitHub Secrets (tidak pernah masuk repo):
+      # DAILYSAKU_KEYSTORE_B64, DAILYSAKU_KEYSTORE_PASSWORD,
+      # DAILYSAKU_KEY_ALIAS, DAILYSAKU_KEY_PASSWORD.
+      - name: Siapkan keystore rilis dari secrets
+        env:
+          KS_B64: ${{ secrets.DAILYSAKU_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/dailysaku-release.jks"
+            echo "DAILYSAKU_KEYSTORE_PATH=$RUNNER_TEMP/dailysaku-release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secret keystore belum dipasang; release akan unsigned."
+          fi
+      - name: Build debug (internal) + release signed
         working-directory: android
+        env:
+          DAILYSAKU_KEYSTORE_PASSWORD: ${{ secrets.DAILYSAKU_KEYSTORE_PASSWORD }}
+          DAILYSAKU_KEY_ALIAS: ${{ secrets.DAILYSAKU_KEY_ALIAS }}
+          DAILYSAKU_KEY_PASSWORD: ${{ secrets.DAILYSAKU_KEY_PASSWORD }}
         run: ./gradlew assembleDebug assembleRelease
       - name: Checksum SHA-256 APK
         run: |
@@ -70,10 +108,10 @@ jobs:
             android/app/build/outputs/apk/debug/*.apk
             SHA256SUMS.txt
           if-no-files-found: error
-      - name: Artifact release unsigned (tidak untuk distribusi)
+      - name: Artifact release signed
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dailysaku-release-UNSIGNED-BUKAN-DISTRIBUSI
+          name: dailysaku-release-signed
           path: |
             android/app/build/outputs/apk/release/*.apk
             SHA256SUMS.txt
