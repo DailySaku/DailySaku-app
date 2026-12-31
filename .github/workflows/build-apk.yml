@@ -1,4 +1,4 @@
-name: Build APK (debug internal + release signed v1.0.2)
+name: Build APK (debug internal + release signed v1.0.3)
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: write
@@ -166,9 +166,9 @@ jobs:
           python3 - <<'PYEOF'
           import pathlib,re,sys
           f=pathlib.Path("android/app/build.gradle");g=f.read_text()
-          g,n=re.subn(r"versionCode \d+","versionCode 9",g)
+          g,n=re.subn(r"versionCode \d+","versionCode 10",g)
           assert n==1, "versionCode tidak ditemukan"
-          g,n=re.subn(r'versionName "[^"]+"','versionName "1.0.2"',g)
+          g,n=re.subn(r'versionName "[^"]+"','versionName "1.0.3"',g)
           assert n==1, "versionName tidak ditemukan"
           if "signingConfigs" not in g:
               signing = """    signingConfigs {
@@ -314,7 +314,7 @@ jobs:
           if-no-files-found: error
       # Rilis resmi dibuat CI sendiri (tanpa unduh artifact manual):
       # hanya saat workflow_dispatch di main, APK signed diganti nama
-      # DailySaku-v1.0.2.apk lalu gh release create/upload --clobber
+      # DailySaku-v1.0.3.apk lalu gh release create/upload --clobber
       # memakai GITHUB_TOKEN (permissions contents: write di atas).
       - name: Buat Release v1.0.0 resmi (APK signed)
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -333,21 +333,21 @@ jobs:
               echo "::error::$APK unsigned; rilis resmi dibatalkan."
               exit 1 ;;
           esac
-          cp "$APK" DailySaku-v1.0.2.apk
-          SHA=$(sha256sum DailySaku-v1.0.2.apk | cut -d' ' -f1)
+          cp "$APK" DailySaku-v1.0.3.apk
+          SHA=$(sha256sum DailySaku-v1.0.3.apk | cut -d' ' -f1)
           cat > /tmp/release-notes.md <<NOTES
-          DailySaku v1.0.2 — palet Violet Cerah yang lebih terang.
+          DailySaku v1.0.3 — ikon Violet Cerah.
 
           Aplikasi keuangan harian berbasis Capacitor: login Google native untuk backup Google Drive (scope drive.appdata), PIN opsional, pengingat harian 20.00, status bar tidak menimpa header.
 
-          - Android 8.0+ (minSdk 26), package id.dailysaku.app, versionCode 9
+          - Android 8.0+ (minSdk 26), package id.dailysaku.app, versionCode 10
           - APK release signed dengan keystore rilis DailySaku
-          - SHA-256 DailySaku-v1.0.2.apk: $SHA
+          - SHA-256 DailySaku-v1.0.3.apk: $SHA
           NOTES
-          if gh release view v1.0.2 >/dev/null 2>&1; then
-            gh release upload v1.0.2 DailySaku-v1.0.2.apk --clobber
-            gh release edit v1.0.2 --title "DailySaku v1.0.2" --notes-file /tmp/release-notes.md --prerelease=false --latest
+          if gh release view v1.0.3 >/dev/null 2>&1; then
+            gh release upload v1.0.3 DailySaku-v1.0.3.apk --clobber
+            gh release edit v1.0.3 --title "DailySaku v1.0.3" --notes-file /tmp/release-notes.md --prerelease=false --latest
           else
-            gh release create v1.0.2 DailySaku-v1.0.2.apk --title "DailySaku v1.0.2" --notes-file /tmp/release-notes.md --latest
+            gh release create v1.0.3 DailySaku-v1.0.3.apk --title "DailySaku v1.0.3" --notes-file /tmp/release-notes.md --latest
           fi
-          gh release view v1.0.2 --json url,tagName,isPrerelease,assets
+          gh release view v1.0.3 --json url,tagName,isPrerelease,assets
